@@ -1,0 +1,132 @@
+[gd_resource type="Theme" load_steps=11 format=3 uid="uid://dan_theme"]
+
+[ext_resource type="FontFile" path="res://fonts/Cinzel.ttf" id="1_cinzel"]
+[ext_resource type="FontFile" path="res://fonts/CormorantGaramond.ttf" id="2_cormorant"]
+[ext_resource type="FontFile" path="res://fonts/CormorantGaramond-Italic.ttf" id="3_cormorant_italic"]
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+bg_color = Color(0.082, 0.043, 0.149, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.706, 0.58, 0.27, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+bg_color = Color(0.149, 0.078, 0.231, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.913, 0.768, 0.412, 0.90)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+bg_color = Color(0.043, 0.024, 0.082, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.706, 0.58, 0.27, 0.75)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+bg_color = Color(0.043, 0.027, 0.082, 0.45)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.35, 0.5, 0.30)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="btn_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.913, 0.768, 0.412, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="panel_dark"]
+bg_color = Color(0.043, 0.027, 0.082, 0.80)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.706, 0.58, 0.27, 0.40)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="checkbutton_normal"]
+bg_color = Color(0, 0, 0, 0)
+
+[resource]
+default_font = ExtResource("2_cormorant")
+default_font_size = 18
+
+Label/colors/font_color = Color(0.796, 0.725, 0.91, 1)
+Label/colors/font_outline_color = Color(0.039, 0.024, 0.075, 1)
+Label/constants/outline_size = 0
+Label/font_sizes/font_size = 18
+Label/fonts/font = ExtResource("2_cormorant")
+
+Button/colors/font_color = Color(0.913, 0.768, 0.412, 1)
+Button/colors/font_hover_color = Color(1, 0.886, 0.6, 1)
+Button/colors/font_pressed_color = Color(0.706, 0.58, 0.27, 1)
+Button/colors/font_disabled_color = Color(0.4, 0.35, 0.5, 0.5)
+Button/fonts/font = ExtResource("1_cinzel")
+Button/font_sizes/font_size = 18
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/pressed = SubResource("btn_pressed")
+Button/styles/disabled = SubResource("btn_disabled")
+Button/styles/focus = SubResource("btn_focus")
+
+RichTextLabel/colors/default_color = Color(0.796, 0.725, 0.91, 1)
+RichTextLabel/fonts/normal_font = ExtResource("2_cormorant")
+RichTextLabel/fonts/italics_font = ExtResource("3_cormorant_italic")
+RichTextLabel/font_sizes/normal_font_size = 18
+
+Panel/styles/panel = SubResource("panel_dark")
+
+PanelContainer/styles/panel = SubResource("panel_dark")
+
+CheckButton/colors/font_color = Color(0.796, 0.725, 0.91, 1)
+CheckButton/colors/font_hover_color = Color(1, 0.886, 0.6, 1)
+CheckButton/fonts/font = ExtResource("2_cormorant")
+CheckButton/font_sizes/font_size = 16

@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3 uid="uid://dan_dpad"]
+
+[ext_resource type="Script" path="res://scripts/DPad.gd" id="1_dpad"]
+
+[node name="DPad" type="Control"]
+script = ExtResource("1_dpad")
+custom_minimum_size = Vector2(220, 130)
+
+[node name="Grid" type="GridContainer" parent="."]
+columns = 3
+
+[node name="_TL" type="Label" parent="Grid"]
+layout_mode = 2
+
+[node name="Up" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 56)
+text = "▲"
+
+[node name="_TR" type="Label" parent="Grid"]
+layout_mode = 2
+
+[node name="Left" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 56)
+text = "◀"
+
+[node name="_C" type="Label" parent="Grid"]
+layout_mode = 2
+
+[node name="Right" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 56)
+text = "▶"
+
+[node name="_BL" type="Label" parent="Grid"]
+layout_mode = 2
+
+[node name="Down" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 56)
+text = "▼"
+
+[node name="_BR" type="Label" parent="Grid"]
+layout_mode = 2

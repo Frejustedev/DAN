@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3 uid="uid://dan_main"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://dan_board" path="res://scenes/Board.tscn" id="2_board"]
+[ext_resource type="PackedScene" uid="uid://dan_hud" path="res://scenes/HUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" uid="uid://dan_overlays" path="res://scenes/Overlays.tscn" id="4_overlays"]
+[ext_resource type="Theme" uid="uid://dan_theme" path="res://theme.tres" id="5_theme"]
+
+[sub_resource type="Gradient" id="Grad_inner"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.039, 0.024, 0.075, 1, 0.082, 0.039, 0.149, 1, 0.114, 0.059, 0.2, 1)
+
+[sub_resource type="GradientTexture2D" id="Grad_bg"]
+gradient = SubResource("Grad_inner")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+width = 720
+height = 1280
+
+[sub_resource type="Environment" id="Env_main"]
+background_mode = 4
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 1.1
+glow_bloom = 0.18
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("5_theme")
+script = ExtResource("1_main")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("Grad_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_main")
+
+[node name="Board" parent="." instance=ExtResource("2_board")]
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="Overlays" parent="." instance=ExtResource("4_overlays")]

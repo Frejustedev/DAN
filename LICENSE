@@ -1,0 +1,39 @@
+MIT License
+
+Copyright (c) 2026 Frejustedev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================
+Third-party assets
+================================================================
+
+Fonts in `fonts/` directory (Cinzel, Cormorant Garamond) are distributed
+under the SIL Open Font License Version 1.1. See `fonts/OFL.txt` for the
+full license text.
+
+Music files in `audio/` directory (music.mp3, prologue.mp3, victory.mp3,
+trapped.mp3, hidden-reveal.mp3, trophy.mp3, unlock.mp3) were generated
+using Suno AI. Their licensing follows Suno's terms of service for the
+generating account.
+
+This project is a respectful homage to the sacred python of Ouidah (Benin)
+and to Dan/Dangbé, the rainbow serpent of Vodun mythology. No religious
+symbols, logos, or copyrighted imagery are reproduced. All visual art is
+generated procedurally from geometric primitives.

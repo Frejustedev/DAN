@@ -1,0 +1,890 @@
+[gd_scene load_steps=17 format=3 uid="uid://dan_overlays"]
+
+[ext_resource type="Script" path="res://scripts/Overlays.gd" id="1_overlays"]
+[ext_resource type="Script" path="res://scripts/WinPanel.gd" id="2_winpanel"]
+[ext_resource type="Theme" uid="uid://dan_theme" path="res://theme.tres" id="3_theme"]
+[ext_resource type="Script" path="res://scripts/Loading.gd" id="4_loading"]
+[ext_resource type="Script" path="res://scripts/LoadingCanvas.gd" id="5_loading_canvas"]
+[ext_resource type="Script" path="res://scripts/ScoresOverlay.gd" id="6_scores"]
+[ext_resource type="Script" path="res://scripts/TrophiesOverlay.gd" id="7_trophies"]
+[ext_resource type="Script" path="res://scripts/SettingsOverlay.gd" id="8_settings"]
+[ext_resource type="Script" path="res://scripts/StoryOverlay.gd" id="9_story"]
+[ext_resource type="Script" path="res://scripts/Tutorial.gd" id="10_tutorial"]
+[ext_resource type="Script" path="res://scripts/Codex.gd" id="11_codex"]
+[ext_resource type="Script" path="res://scripts/GlyphCapture.gd" id="12_glyph"]
+[ext_resource type="Script" path="res://scripts/GlyphCanvas.gd" id="13_glyph_canvas"]
+[ext_resource type="Script" path="res://scripts/EndingCinematic.gd" id="14_ending"]
+[ext_resource type="Script" path="res://scripts/EndingCanvas.gd" id="15_ending_canvas"]
+[ext_resource type="Script" path="res://scripts/JourneyStats.gd" id="16_journey"]
+
+[node name="Overlays" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_overlays")
+
+[node name="Intro" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+
+[node name="Veil" type="ColorRect" parent="Intro"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.92)
+
+[node name="Panel" type="VBoxContainer" parent="Intro"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -360.0
+offset_right = 310.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Intro/Panel"]
+layout_mode = 2
+text = "Dan"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Subtitle" type="Label" parent="Intro/Panel"]
+layout_mode = 2
+text = "Le Serpent qui se Mord la Queue"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.796, 0.725, 0.91, 1)
+
+[node name="Spacer1" type="Control" parent="Intro/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Rules" type="RichTextLabel" parent="Intro/Panel"]
+custom_minimum_size = Vector2(560, 200)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+text = "[center][i]Hommage au python sacré de Ouidah et à Dangbé, le serpent arc-en-ciel.[/i]
+[/center]
+
+[b]Règles[/b]
+1. Dan avance, [i]il ne recule pas[/i] : chaque case devient son corps.
+2. Allume [b]tous les autels[/b] du temple.
+3. Reviens [b]te mordre la queue[/b] (tête contre la Source) pour vaincre.
+4. Tu disposes de [b]3 offrandes[/b] (annulations) par temple.
+5. Dès le Temple IV, les écailles s'éveillent ; la Source se met à voyager, "
++ "le temps presse, puis le sol entier se met à danser."
+theme_override_colors/default_color = Color(0.796, 0.725, 0.91, 1)
+theme_override_font_sizes/normal_font_size = 16
+
+[node name="Spacer2" type="Control" parent="Intro/Panel"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="Play" type="Button" parent="Intro/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 52)
+text = "Entrer dans le temple"
+
+[node name="Resume" type="Button" parent="Intro/Panel"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 44)
+text = "Reprendre"
+
+[node name="Tutorial" type="Button" parent="Intro/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 38)
+text = "Tutoriel"
+
+[node name="Infinite" type="Button" parent="Intro/Panel"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 38)
+text = "♾ Mode Infini"
+self_modulate = Color(1, 0.85, 0.55, 1)
+
+[node name="Spacer3" type="Control" parent="Intro/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="SecondaryRow" type="HBoxContainer" parent="Intro/Panel"]
+layout_mode = 2
+alignment = 1
+
+[node name="ScoresBtn" type="Button" parent="Intro/Panel/SecondaryRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 36)
+text = "Scores"
+
+[node name="TrophiesBtn" type="Button" parent="Intro/Panel/SecondaryRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 36)
+text = "Trophées"
+
+[node name="CodexBtn" type="Button" parent="Intro/Panel/SecondaryRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 36)
+text = "Codex"
+
+[node name="SettingsBtn" type="Button" parent="Intro/Panel/SecondaryRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 36)
+text = "Paramètres"
+
+[node name="Win" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("2_winpanel")
+
+[node name="Veil" type="ColorRect" parent="Win"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.92)
+
+[node name="Panel" type="VBoxContainer" parent="Win"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -340.0
+offset_right = 300.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Badge" type="Label" parent="Win/Panel"]
+layout_mode = 2
+text = "ᛜ  OUROBOROS  ᛜ"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Title" type="Label" parent="Win/Panel"]
+layout_mode = 2
+text = "Ouroboros refermé"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.796, 0.725, 0.91, 1)
+
+[node name="Stats" type="Label" parent="Win/Panel"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17
+
+[node name="Trophies" type="Label" parent="Win/Panel"]
+visible = false
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="SpacerA" type="Control" parent="Win/Panel"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="Podium" type="RichTextLabel" parent="Win/Panel"]
+custom_minimum_size = Vector2(560, 180)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 13
+
+[node name="Spacer" type="Control" parent="Win/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="Win/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 50)
+text = "Temple suivant"
+
+[node name="Loading" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("4_loading")
+
+[node name="Veil" type="ColorRect" parent="Loading"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.85)
+
+[node name="Canvas" type="Control" parent="Loading"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_loading_canvas")
+
+[node name="Title" type="Label" parent="Loading"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 60.0
+offset_right = 200.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Le temple se forme…"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Trap" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+
+[node name="Veil" type="ColorRect" parent="Trap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.82)
+
+[node name="Panel" type="VBoxContainer" parent="Trap"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -110.0
+offset_right = 240.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Trap/Panel"]
+layout_mode = 2
+text = "Dan est piégé"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1.0, 0.43, 0.66, 1)
+
+[node name="Hint" type="Label" parent="Trap/Panel"]
+layout_mode = 2
+text = "Offre une offrande ou recommence."
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17
+
+[node name="Spacer" type="Control" parent="Trap/Panel"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Trap/Panel"]
+layout_mode = 2
+alignment = 1
+
+[node name="UndoBtn" type="Button" parent="Trap/Panel/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "Offrir"
+
+[node name="ResetBtn" type="Button" parent="Trap/Panel/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "Recommencer"
+
+[node name="AbandonBtn" type="Button" parent="Trap/Panel/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "Abandonner"
+
+[node name="ShowSolBtn" type="Button" parent="Trap/Panel/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(190, 44)
+text = "Voir la solution"
+tooltip_text = "Consomme TOUTES les offrandes restantes pour voir le chemin dessiné en or. Tu n'auras pas la victoire, mais tu sauras."
+
+[node name="Scores" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("6_scores")
+
+[node name="Veil" type="ColorRect" parent="Scores"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.94)
+
+[node name="Panel" type="VBoxContainer" parent="Scores"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -340.0
+offset_right = 320.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderLabel" type="Label" parent="Scores/Panel"]
+layout_mode = 2
+text = "Table des scores"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Tabs" type="TabBar" parent="Scores/Panel"]
+custom_minimum_size = Vector2(560, 36)
+layout_mode = 2
+
+[node name="Table" type="RichTextLabel" parent="Scores/Panel"]
+custom_minimum_size = Vector2(620, 440)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 13
+
+[node name="Spacer" type="Control" parent="Scores/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Scores/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(200, 42)
+text = "Fermer"
+
+[node name="Trophies" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("7_trophies")
+
+[node name="Veil" type="ColorRect" parent="Trophies"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.94)
+
+[node name="Panel" type="VBoxContainer" parent="Trophies"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -340.0
+offset_right = 320.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderLabel" type="Label" parent="Trophies/Panel"]
+layout_mode = 2
+text = "Trophées"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="List" type="RichTextLabel" parent="Trophies/Panel"]
+custom_minimum_size = Vector2(620, 500)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 14
+
+[node name="Spacer" type="Control" parent="Trophies/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Trophies/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(200, 42)
+text = "Fermer"
+
+[node name="Settings" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("8_settings")
+
+[node name="Veil" type="ColorRect" parent="Settings"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.94)
+
+[node name="Panel" type="VBoxContainer" parent="Settings"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -260.0
+offset_right = 260.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderLabel" type="Label" parent="Settings/Panel"]
+layout_mode = 2
+text = "Paramètres"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Spacer1" type="Control" parent="Settings/Panel"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="Sfx" type="CheckButton" parent="Settings/Panel"]
+layout_mode = 2
+text = "Effets sonores"
+
+[node name="Music" type="CheckButton" parent="Settings/Panel"]
+layout_mode = 2
+text = "Musique d'ambiance (si audio/music.ogg présent)"
+
+[node name="Accessibility" type="CheckButton" parent="Settings/Panel"]
+layout_mode = 2
+text = "Accessibilité : symboles à la place des écailles"
+
+[node name="Meditation" type="CheckButton" parent="Settings/Panel"]
+layout_mode = 2
+text = "Mode Méditation (chronos doublés)"
+tooltip_text = "Double le temps avant qu'un autel chronomètre ne s'éteigne. Pour explorer l'histoire sans pression."
+
+[node name="Spacer2" type="Control" parent="Settings/Panel"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Wipe" type="Button" parent="Settings/Panel"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 38)
+text = "Effacer toute la sauvegarde"
+
+[node name="Spacer3" type="Control" parent="Settings/Panel"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Settings/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(220, 42)
+text = "Fermer"
+
+[node name="Story" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("9_story")
+
+[node name="Veil" type="ColorRect" parent="Story"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.96)
+
+[node name="Panel" type="VBoxContainer" parent="Story"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -260.0
+offset_right = 320.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Subtitle" type="Label" parent="Story/Panel"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.796, 0.725, 0.91, 1)
+
+[node name="Title" type="Label" parent="Story/Panel"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Spacer" type="Control" parent="Story/Panel"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="Body" type="RichTextLabel" parent="Story/Panel"]
+custom_minimum_size = Vector2(600, 300)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_colors/default_color = Color(0.796, 0.725, 0.91, 1)
+theme_override_font_sizes/normal_font_size = 17
+
+[node name="Spacer2" type="Control" parent="Story/Panel"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="Story/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 48)
+text = "Continuer"
+
+[node name="Tutorial" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("10_tutorial")
+
+[node name="TopBar" type="HBoxContainer" parent="Tutorial"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 60.0
+grow_horizontal = 0
+alignment = 2
+
+[node name="Skip" type="Button" parent="Tutorial/TopBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 38)
+text = "Passer"
+
+[node name="Bubble" type="PanelContainer" parent="Tutorial"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -240.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 2
+
+[node name="Margin" type="VBoxContainer" parent="Tutorial/Bubble"]
+layout_mode = 2
+
+[node name="Text" type="RichTextLabel" parent="Tutorial/Bubble/Margin"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_colors/default_color = Color(0.913, 0.886, 0.96, 1)
+theme_override_font_sizes/normal_font_size = 18
+
+[node name="Next" type="Button" parent="Tutorial/Bubble/Margin"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(220, 40)
+text = "Suivant"
+
+[node name="Codex" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("11_codex")
+
+[node name="Veil" type="ColorRect" parent="Codex"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.96)
+
+[node name="Panel" type="VBoxContainer" parent="Codex"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -340.0
+offset_right = 320.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderLabel" type="Label" parent="Codex/Panel"]
+layout_mode = 2
+text = "Codex Dangbé"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="List" type="RichTextLabel" parent="Codex/Panel"]
+custom_minimum_size = Vector2(620, 540)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 15
+
+[node name="Spacer" type="Control" parent="Codex/Panel"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Codex/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(200, 42)
+text = "Fermer"
+
+[node name="GlyphCapture" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("12_glyph")
+
+[node name="Veil" type="ColorRect" parent="GlyphCapture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.85)
+mouse_filter = 2
+
+[node name="Canvas" type="Control" parent="GlyphCapture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("13_glyph_canvas")
+
+[node name="Bottom" type="VBoxContainer" parent="GlyphCapture"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -180.0
+offset_right = -24.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Hint" type="RichTextLabel" parent="GlyphCapture/Bottom"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 17
+mouse_filter = 2
+
+[node name="Skip" type="Button" parent="GlyphCapture/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(180, 36)
+text = "Laisser passer"
+
+[node name="Ending" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("14_ending")
+
+[node name="Veil" type="ColorRect" parent="Ending"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.024, 0.012, 0.043, 1)
+mouse_filter = 2
+
+[node name="Canvas" type="Control" parent="Ending"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("15_ending_canvas")
+mouse_filter = 2
+
+[node name="Bottom" type="VBoxContainer" parent="Ending"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -380.0
+offset_right = -30.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="FinalText" type="RichTextLabel" parent="Ending/Bottom"]
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 20
+theme_override_colors/default_color = Color(0.796, 0.725, 0.91, 1)
+mouse_filter = 2
+
+[node name="Continue" type="Button" parent="Ending/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 50)
+text = "Voir le voyage"
+visible = false
+
+[node name="Journey" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("16_journey")
+
+[node name="Veil" type="ColorRect" parent="Journey"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.96)
+mouse_filter = 2
+
+[node name="Panel" type="VBoxContainer" parent="Journey"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -340.0
+offset_right = 310.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Journey/Panel"]
+layout_mode = 2
+text = "Ton voyage"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Stats" type="RichTextLabel" parent="Journey/Panel"]
+custom_minimum_size = Vector2(620, 520)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+theme_override_font_sizes/normal_font_size = 16
+theme_override_colors/default_color = Color(0.796, 0.725, 0.91, 1)
+
+[node name="Close" type="Button" parent="Journey/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 46)
+text = "Retour au seuil"
+
+[node name="TrophyToast" type="Label" parent="."]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -360.0
+offset_right = 200.0
+offset_bottom = -316.0
+grow_horizontal = 2
+grow_vertical = 0
+text = ""
+horizontal_alignment = 1
+theme = ExtResource("3_theme")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)

@@ -1,0 +1,106 @@
+# ============================================================
+# Godot 4
+# ============================================================
+
+# Cache éditeur (régénéré au premier ouverture du projet)
+.godot/
+
+# Anciens projets Godot 3
+.import/
+
+# Logs et exports temporaires
+export.cfg
+*.translation
+*.pot
+
+# ============================================================
+# Build artifacts (à régénérer)
+# ============================================================
+
+# Dossier de build standard
+dist/
+build/
+
+# Exports Web bâclés à la racine (rester dans dist/web/)
+/index.html
+/index.js
+/index.wasm
+/index.pck
+/index.png
+/index.icon.png
+/index.manifest.json
+/index.service.worker.js
+/index.offline.html
+/index.audio.worklet.js
+/index.audio.position.worklet.js
+/index.*.png
+/index.*.png.import
+/index.apple-touch-icon.png
+
+# Exports binaires à la racine
+/Dan-Windows.exe
+/Dan-Windows.console.exe
+/Dan-Windows.pck
+/Dan-Linux*
+/Dan-macOS*
+/Dan.apk
+/Dan*.aab
+
+# ============================================================
+# Signature et secrets (NE JAMAIS COMMITER)
+# ============================================================
+
+*.keystore
+*.jks
+*.keystore.pass
+secrets/
+.env
+.env.local
+
+# ============================================================
+# Outils locaux et fichiers de dev
+# ============================================================
+
+# Claude Code session
+.claude/
+
+# Logs de validation
+err.log
+out.log
+editor_check.*
+
+# Captures de test (peuvent être régénérées)
+*_screenshot.png
+mobile_*.png
+v3_*.png
+intro_screenshot.png
+temple_screenshot.png
+temple4_screenshot.png
+scores_screenshot.png
+trophies_screenshot.png
+settings_screenshot.png
+intro2_screenshot.png
+test_screenshot.png
+
+# Fichiers temporaires divers
+*.tmp
+*.bak
+*~
+
+# ============================================================
+# OS
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Python (générateur PDF)
+# ============================================================
+
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
