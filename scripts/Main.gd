@@ -256,6 +256,9 @@ func _start_tutorial() -> void:
 	step_count = 0
 	hint_used_this_temple = false
 	current_level = 0
+	# Masque le HUD pendant le tutoriel — la bulle prend tout l'espace en haut,
+	# le joueur contrôle Dan au clavier ou par swipe/tap.
+	hud.visible = false
 	# Construit le niveau tuto et le charge
 	var data: Dictionary = TutorialScript.build_tutorial_data()
 	state.load_level(data)
@@ -274,6 +277,7 @@ func _start_tutorial() -> void:
 func _on_tutorial_finished() -> void:
 	Store.set_setting("tutorial_done", true)
 	tutorial_overlay.hide()
+	hud.visible = true
 	intro_overlay.show()
 	_refresh_intro_resume()
 

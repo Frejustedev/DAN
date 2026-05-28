@@ -1,14 +1,14 @@
 extends Control
 
 # Tutoriel : un Temple 0 scripté avec bulles d'aide pas-à-pas.
-# La grille est 4x4, toute ouverte, 1 autel. Le serpent y apprend les
-# 3 règles de base (avancer, allumer, refermer l'Ouroboros).
+# Grille 4x4 toute ouverte, 1 autel doré, 1 Source en haut à gauche.
+# Le joueur apprend les 3 règles fondamentales : avancer, allumer, refermer.
 
 signal finished()
 
 @onready var bubble: PanelContainer = $Bubble
-@onready var bubble_text: RichTextLabel = $Bubble/Margin/Text
-@onready var bubble_next: Button = $Bubble/Margin/Next
+@onready var bubble_text: RichTextLabel = $Bubble/Margin/Stack/Text
+@onready var bubble_next: Button = $Bubble/Margin/Stack/Next
 @onready var skip_btn: Button = $TopBar/Skip
 
 # Référence injectée par Main.gd
@@ -16,33 +16,42 @@ var state = null
 
 const STEPS := [
 	{
-		"text": "Voici [b]Dan[/b], le serpent qui dort. Il est lové sur la "
-			+ "[color=#e9c46a]Source dorée[/color], en haut à gauche.\n\n"
-			+ "Une seule règle compte au début : il avance, [i]il ne recule pas[/i].",
+		"text": "[center][b][color=#e9c46a]Bienvenue, éclat.[/color][/b][/center]\n\n"
+			+ "Voici [b]Dan[/b], le serpent qui dort. Il est lové sur la "
+			+ "[color=#e9c46a]Source dorée[/color] en haut à gauche du temple.\n\n"
+			+ "Une seule règle pour commencer : il [i]avance[/i], il ne recule pas.",
 		"trigger": "next",
+		"button_text": "Le réveiller",
 	},
 	{
-		"text": "[b]Fais-le avancer d'un pas vers la droite[/b] (touche → ou "
-			+ "glissement vers la droite).",
+		"text": "[center][b]Fais avancer Dan d'un pas.[/b][/center]\n\n"
+			+ "Glisse vers la droite (ou tape la touche [b]→[/b] / [b]D[/b]).\n\n"
+			+ "[color=#9b6bff][i]Tu peux aussi taper sur le pavé directionnel en bas.[/i][/color]",
 		"trigger": "snake_size_2",
+		"button_text": "",
 	},
 	{
-		"text": "Bien. Chaque pas devient son corps. Il ne pourra plus marcher dessus.\n\n"
-			+ "[b]Continue d'avancer vers l'autel doré.[/b]",
+		"text": "[center][color=#46d8c0]Parfait.[/color][/center]\n\n"
+			+ "Chaque pas que fait Dan devient son [b]corps[/b]. Il ne pourra plus marcher dessus.\n\n"
+			+ "[b]Continue d'avancer jusqu'à l'autel doré.[/b]",
 		"trigger": "altar_lit",
+		"button_text": "",
 	},
 	{
-		"text": "[color=#e9c46a]L'autel s'est allumé.[/color]\n\n"
-			+ "Maintenant, [b]ramène Dan jusqu'à toucher la Source par un côté[/b] : "
-			+ "c'est l'Ouroboros — quand le serpent se mord la queue.",
+		"text": "[center][color=#e9c46a][b]L'autel s'est allumé.[/b][/color][/center]\n\n"
+			+ "Le serpent a fait son offrande. Maintenant il doit refermer le cycle.\n\n"
+			+ "[b]Ramène Dan jusqu'à toucher la Source par un côté.[/b]\n"
+			+ "C'est l'Ouroboros — le serpent qui se mord la queue.",
 		"trigger": "won",
+		"button_text": "",
 	},
 	{
-		"text": "[b]ᛜ  Ouroboros  ᛜ[/b]\n\n"
-			+ "Tu connais le cycle. Les 100 temples qui t'attendent ne sont "
-			+ "que des variations sur ce souffle.\n\n"
-			+ "Va. Dangbé t'attend.",
+		"text": "[center][b][color=#e9c46a]ᛜ  Ouroboros refermé  ᛜ[/color][/b][/center]\n\n"
+			+ "Tu connais le cycle. Tous les temples qui t'attendent ne sont que des variations de ce souffle.\n\n"
+			+ "Au Temple IV, les écailles s'éveilleront. À partir du XLI, la Source voyagera. Au LXI, le temps pressera. Au LXXXI, le sol entier dansera.\n\n"
+			+ "[i]Va. Dangbé t'attend.[/i]",
 		"trigger": "next",
+		"button_text": "Entrer dans le voyage",
 	},
 ]
 
@@ -65,9 +74,17 @@ func _show_step(idx: int) -> void:
 		emit_signal("finished")
 		return
 	var s: Dictionary = STEPS[idx]
-	bubble_text.text = s.text
-	# Bouton Suivant visible uniquement pour les étapes "next"
-	bubble_next.visible = s.trigger == "next"
+	# Fondu propre entre étapes
+	var tw_out := create_tween()
+	tw_out.tween_property(bubble, "modulate:a", 0.0, 0.18)
+	tw_out.tween_callback(func():
+		bubble_text.text = s.text
+		var has_btn: bool = (s.trigger == "next")
+		bubble_next.visible = has_btn
+		if has_btn and s.has("button_text") and str(s.button_text) != "":
+			bubble_next.text = str(s.button_text)
+		var tw_in := create_tween()
+		tw_in.tween_property(bubble, "modulate:a", 1.0, 0.30))
 
 
 func _on_next() -> void:

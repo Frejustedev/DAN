@@ -97,12 +97,12 @@ bg_color = Color(0, 0, 0, 0)
 
 [resource]
 default_font = ExtResource("2_cormorant")
-default_font_size = 18
+default_font_size = 22
 
 Label/colors/font_color = Color(0.796, 0.725, 0.91, 1)
 Label/colors/font_outline_color = Color(0.039, 0.024, 0.075, 1)
 Label/constants/outline_size = 0
-Label/font_sizes/font_size = 18
+Label/font_sizes/font_size = 22
 Label/fonts/font = ExtResource("2_cormorant")
 
 Button/colors/font_color = Color(0.913, 0.768, 0.412, 1)
@@ -110,7 +110,7 @@ Button/colors/font_hover_color = Color(1, 0.886, 0.6, 1)
 Button/colors/font_pressed_color = Color(0.706, 0.58, 0.27, 1)
 Button/colors/font_disabled_color = Color(0.4, 0.35, 0.5, 0.5)
 Button/fonts/font = ExtResource("1_cinzel")
-Button/font_sizes/font_size = 18
+Button/font_sizes/font_size = 20
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/hover = SubResource("btn_hover")
 Button/styles/pressed = SubResource("btn_pressed")
@@ -120,7 +120,7 @@ Button/styles/focus = SubResource("btn_focus")
 RichTextLabel/colors/default_color = Color(0.796, 0.725, 0.91, 1)
 RichTextLabel/fonts/normal_font = ExtResource("2_cormorant")
 RichTextLabel/fonts/italics_font = ExtResource("3_cormorant_italic")
-RichTextLabel/font_sizes/normal_font_size = 18
+RichTextLabel/font_sizes/normal_font_size = 20
 
 Panel/styles/panel = SubResource("panel_dark")
 
@@ -129,4 +129,4 @@ PanelContainer/styles/panel = SubResource("panel_dark")
 CheckButton/colors/font_color = Color(0.796, 0.725, 0.91, 1)
 CheckButton/colors/font_hover_color = Color(1, 0.886, 0.6, 1)
 CheckButton/fonts/font = ExtResource("2_cormorant")
-CheckButton/font_sizes/font_size = 16
+CheckButton/font_sizes/font_size = 19

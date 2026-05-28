@@ -39,7 +39,7 @@ theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
 [node name="Acte" type="Label" parent="Top/Stack/Header/TempleBlock"]
 layout_mode = 2
 text = "Acte I — Le Souffle de la Source"
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 1)
 
 [node name="Center" type="VBoxContainer" parent="Top/Stack/Header"]
@@ -94,7 +94,7 @@ theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
 layout_mode = 2
 text = "00:00"
 horizontal_alignment = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 1)
 
 [node name="HintButton" type="Button" parent="Top/Stack/Header"]
@@ -124,8 +124,8 @@ theme_override_constants/separation = 8
 [node name="ScaleLabel" type="Label" parent="Top/Stack/StatusRow/Scale"]
 layout_mode = 2
 text = "Prochaine écaille"
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.85)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
 
 [node name="Dot" type="ColorRect" parent="Top/Stack/StatusRow/Scale"]
 custom_minimum_size = Vector2(16, 16)
@@ -136,7 +136,7 @@ color = Color(1, 0.43, 0.66, 1)
 [node name="Name" type="Label" parent="Top/Stack/StatusRow/Scale"]
 layout_mode = 2
 text = "rose"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
 
 [node name="Mechanisms" type="HBoxContainer" parent="Top/Stack/StatusRow"]
@@ -146,29 +146,29 @@ theme_override_constants/separation = 14
 [node name="MEcaille" type="Label" parent="Top/Stack/StatusRow/Mechanisms"]
 layout_mode = 2
 text = "🎨 Écailles"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
 visible = false
 
 [node name="MSource" type="Label" parent="Top/Stack/StatusRow/Mechanisms"]
 layout_mode = 2
 text = "📍 Source mobile"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
 visible = false
 
 [node name="MTimer" type="Label" parent="Top/Stack/StatusRow/Mechanisms"]
 layout_mode = 2
 text = "⏳ Chronos"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
 visible = false
 
 [node name="MGround" type="Label" parent="Top/Stack/StatusRow/Mechanisms"]
 layout_mode = 2
 text = "🌈 Sol écaillé"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
 visible = false
 
 [node name="Bottom" type="VBoxContainer" parent="."]
@@ -188,7 +188,7 @@ theme = ExtResource("2_theme")
 layout_mode = 2
 horizontal_alignment = 1
 text = ""
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 
 [node name="ButtonsRow" type="HBoxContainer" parent="Bottom"]
 layout_mode = 2

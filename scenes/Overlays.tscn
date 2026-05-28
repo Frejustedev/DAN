@@ -609,49 +609,65 @@ grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("10_tutorial")
 
+[node name="Veil" type="ColorRect" parent="Tutorial"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.55)
+mouse_filter = 2
+
 [node name="TopBar" type="HBoxContainer" parent="Tutorial"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 18.0
-offset_right = -18.0
-offset_bottom = 60.0
+offset_top = 22.0
+offset_right = -22.0
+offset_bottom = 70.0
 grow_horizontal = 0
 alignment = 2
 
 [node name="Skip" type="Button" parent="Tutorial/TopBar"]
 layout_mode = 2
-custom_minimum_size = Vector2(130, 38)
-text = "Passer"
+custom_minimum_size = Vector2(150, 46)
+text = "Passer le tutoriel"
+theme_override_font_sizes/font_size = 17
 
 [node name="Bubble" type="PanelContainer" parent="Tutorial"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -240.0
+offset_top = 100.0
 offset_right = -24.0
-offset_bottom = -16.0
+offset_bottom = 400.0
 grow_horizontal = 2
 
-[node name="Margin" type="VBoxContainer" parent="Tutorial/Bubble"]
+[node name="Margin" type="MarginContainer" parent="Tutorial/Bubble"]
 layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
 
-[node name="Text" type="RichTextLabel" parent="Tutorial/Bubble/Margin"]
-custom_minimum_size = Vector2(0, 160)
+[node name="Stack" type="VBoxContainer" parent="Tutorial/Bubble/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Text" type="RichTextLabel" parent="Tutorial/Bubble/Margin/Stack"]
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
 bbcode_enabled = true
 fit_content = true
 theme_override_colors/default_color = Color(0.913, 0.886, 0.96, 1)
-theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/normal_font_size = 22
 
-[node name="Next" type="Button" parent="Tutorial/Bubble/Margin"]
+[node name="Next" type="Button" parent="Tutorial/Bubble/Margin/Stack"]
 layout_mode = 2
 size_flags_horizontal = 4
-custom_minimum_size = Vector2(220, 40)
-text = "Suivant"
+custom_minimum_size = Vector2(260, 50)
+text = "Continuer"
+theme_override_font_sizes/font_size = 18
 
 [node name="Codex" type="Control" parent="."]
 visible = false
