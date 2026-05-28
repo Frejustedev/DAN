@@ -214,10 +214,11 @@ custom_minimum_size = Vector2(150, 48)
 theme_override_font_sizes/font_size = 17
 
 [node name="AutoSolveButton" type="Button" parent="Bottom/ButtonsRow"]
+visible = false
 layout_mode = 2
 text = "🪄 Auto"
 custom_minimum_size = Vector2(110, 48)
-tooltip_text = "DEV : résout automatiquement le temple. À retirer avant le lancement."
+tooltip_text = "DEV : résout automatiquement le temple. Caché aux joueurs."
 self_modulate = Color(1, 0.85, 0.55, 1)
 theme_override_font_sizes/font_size = 15
 

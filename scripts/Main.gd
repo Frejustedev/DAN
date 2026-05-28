@@ -146,6 +146,15 @@ func _ready() -> void:
 	else:
 		intro_tutorial_btn.text = "Revoir le tutoriel"
 
+	# Mode dev caché : check URL ?dev=1 + applique l'état actuel
+	_check_dev_url_param()
+	_apply_dev_mode_visibility()
+	# Long-press sur le titre "Dan" pour activer/désactiver
+	var title_label: Label = $Overlays/Intro/Panel/Title
+	if title_label != null:
+		title_label.gui_input.connect(_on_title_input)
+		title_label.mouse_filter = Control.MOUSE_FILTER_STOP
+
 
 # ============================================================
 # Intro
@@ -426,6 +435,12 @@ func _gen_worker(level: int) -> void:
 # ============================================================
 
 func _unhandled_input(event: InputEvent) -> void:
+	# F2 partout : toggle le mode dev (révèle/cache le bouton Auto)
+	if event is InputEventKey and event.pressed and not event.echo:
+		var ek: InputEventKey = event
+		if ek.physical_keycode == KEY_F2:
+			_toggle_dev_mode()
+			return
 	# Code Konami sur l'intro
 	if intro_overlay.visible and event is InputEventKey and event.pressed and not event.echo:
 		_konami_check(event)
@@ -732,6 +747,67 @@ func _on_trap_show_solution() -> void:
 	board.show_full_solution(state.level_data.solution)
 	hud.flash_message("La voie t'est révélée. Marche-la.")
 	trap_overlay.hide()
+
+
+# ============================================================
+# Mode dev caché — révèle/cache le bouton Auto
+# Accès : F2 (clavier), long-press 3s sur le titre "Dan" (tactile),
+# ou ?dev=1 dans l'URL (Web export).
+# ============================================================
+
+var _title_press_t: float = -1.0
+const TITLE_LONGPRESS_SECS := 3.0
+
+
+func _check_dev_url_param() -> void:
+	# Sur Web uniquement : lit ?dev=1 dans l'URL pour activer le mode dev
+	if OS.has_feature("web"):
+		if JavaScriptBridge != null:
+			var loc = JavaScriptBridge.eval("window.location.search", true)
+			if typeof(loc) == TYPE_STRING and "dev=1" in str(loc):
+				Store.set_setting("dev_mode", true)
+
+
+func _apply_dev_mode_visibility() -> void:
+	var on: bool = bool(Store.get_setting("dev_mode", false))
+	if auto_solve_button != null:
+		auto_solve_button.visible = on
+
+
+func _toggle_dev_mode() -> void:
+	var current: bool = bool(Store.get_setting("dev_mode", false))
+	Store.set_setting("dev_mode", not current)
+	_apply_dev_mode_visibility()
+	if not current:
+		hud.flash_message("🪄 Mode dev activé — bouton Auto disponible", 3.0)
+	else:
+		hud.flash_message("Mode dev désactivé", 2.0)
+
+
+func _on_title_input(event: InputEvent) -> void:
+	# Détecte un long-press sur le titre "Dan" de l'intro
+	if event is InputEventMouseButton:
+		var em: InputEventMouseButton = event
+		if em.button_index == MOUSE_BUTTON_LEFT:
+			if em.pressed:
+				_title_press_t = Time.get_ticks_msec() / 1000.0
+			else:
+				_title_press_t = -1.0
+	elif event is InputEventScreenTouch:
+		var et: InputEventScreenTouch = event
+		if et.pressed:
+			_title_press_t = Time.get_ticks_msec() / 1000.0
+		else:
+			_title_press_t = -1.0
+
+
+func _process(_delta: float) -> void:
+	# Détection du long-press en cours
+	if _title_press_t > 0.0:
+		var held: float = Time.get_ticks_msec() / 1000.0 - _title_press_t
+		if held >= TITLE_LONGPRESS_SECS:
+			_title_press_t = -1.0
+			_toggle_dev_mode()
 
 
 func _on_abandon_pressed() -> void:
