@@ -35,6 +35,7 @@ var max_temple_reached: int = 1
 var scores: Dictionary = {}
 var trophies: Dictionary = {}
 var solutions: Dictionary = {}   # int(level) -> Array de Vector2i (la solution canonique de la dernière victoire)
+var daily_results: Dictionary = {}   # "daily_YYYY-MM-DD" -> {moves, time_ms, used_offrandes, used_hint, level, completed, attempts}
 var settings: Dictionary = {
 	"sfx": true,
 	"music": true,    # ON par défaut si un fichier music existe dans audio/
@@ -94,6 +95,10 @@ func load_data() -> void:
 					elif typeof(v) == TYPE_ARRAY and v.size() == 2:
 						rebuilt.append(Vector2i(int(v[0]), int(v[1])))
 				solutions[int(k)] = rebuilt
+	# Historique du mode Daily
+	var raw_daily = cfg.get_value("daily", "results", {})
+	if typeof(raw_daily) == TYPE_DICTIONARY:
+		daily_results = raw_daily
 
 
 func save_data() -> void:
@@ -104,7 +109,42 @@ func save_data() -> void:
 	cfg.set_value("settings", "data", settings)
 	cfg.set_value("stats", "data", stats)
 	cfg.set_value("solutions", "data", solutions)
+	cfg.set_value("daily", "results", daily_results)
 	cfg.save(SAVE_PATH)
+
+
+# Enregistre le résultat d'un Daily (clé = "daily_YYYY-MM-DD")
+func record_daily_result(key: String, level: int, moves: int, time_ms: int,
+		used_offrandes: int, used_hint: bool, completed: bool) -> void:
+	var entry: Dictionary = daily_results.get(key, {
+		"attempts": 0, "best_moves": 999999, "best_time_ms": 9999999,
+		"completed": false, "level": level
+	})
+	entry["attempts"] = int(entry.get("attempts", 0)) + 1
+	entry["level"] = level
+	if completed:
+		entry["completed"] = true
+		# Garde le meilleur score
+		if moves < int(entry.get("best_moves", 999999)):
+			entry["best_moves"] = moves
+			entry["best_time_ms"] = time_ms
+			entry["best_used_offrandes"] = used_offrandes
+			entry["best_used_hint"] = used_hint
+		elif moves == int(entry.get("best_moves", 999999)) and time_ms < int(entry.get("best_time_ms", 9999999)):
+			entry["best_time_ms"] = time_ms
+			entry["best_used_offrandes"] = used_offrandes
+			entry["best_used_hint"] = used_hint
+	daily_results[key] = entry
+	save_data()
+
+
+func get_daily_result(key: String) -> Dictionary:
+	return daily_results.get(key, {})
+
+
+func has_completed_daily(key: String) -> bool:
+	var r: Dictionary = daily_results.get(key, {})
+	return bool(r.get("completed", false))
 
 
 # Enregistre la solution canonique du temple à la victoire
@@ -289,6 +329,7 @@ func wipe_save() -> void:
 	scores = {}
 	trophies = {}
 	solutions = {}
+	daily_results = {}
 	settings = {"sfx": true, "music": true, "accessibility_symbols": false, "tutorial_done": false}
 	stats = {
 		"total_completed": 0,

@@ -10,6 +10,7 @@ const StoryArcsScript = preload("res://scripts/StoryArcs.gd")
 const MysteriesScript = preload("res://scripts/Mysteries.gd")
 const TutorialScript = preload("res://scripts/Tutorial.gd")
 const TempleWhispersScript = preload("res://scripts/TempleWhispers.gd")
+const DailyModeScript = preload("res://scripts/DailyMode.gd")
 
 @onready var board = $Board
 @onready var hud = $HUD
@@ -41,6 +42,7 @@ const TempleWhispersScript = preload("res://scripts/TempleWhispers.gd")
 @onready var intro_resume: Button = $Overlays/Intro/Panel/Resume
 @onready var intro_tutorial_btn: Button = $Overlays/Intro/Panel/Tutorial
 @onready var intro_infinite_btn: Button = $Overlays/Intro/Panel/Infinite
+@onready var intro_daily_btn: Button = $Overlays/Intro/Panel/Daily
 @onready var intro_scores_btn: Button = $Overlays/Intro/Panel/SecondaryRow/ScoresBtn
 @onready var intro_trophies_btn: Button = $Overlays/Intro/Panel/SecondaryRow/TrophiesBtn
 @onready var intro_codex_btn: Button = $Overlays/Intro/Panel/SecondaryRow/CodexBtn
@@ -104,6 +106,7 @@ func _ready() -> void:
 	intro_resume.pressed.connect(_on_intro_resume)
 	intro_tutorial_btn.pressed.connect(_on_intro_tutorial)
 	intro_infinite_btn.pressed.connect(_on_intro_infinite)
+	intro_daily_btn.pressed.connect(_on_intro_daily)
 	intro_scores_btn.pressed.connect(_on_intro_scores)
 	intro_trophies_btn.pressed.connect(_on_intro_trophies)
 	intro_codex_btn.pressed.connect(_on_intro_codex)
@@ -163,6 +166,13 @@ func _refresh_intro_resume() -> void:
 		intro_play.text = "Entrer dans le temple"
 	# Mode Infini : disponible une fois T100 vaincu
 	intro_infinite_btn.visible = max_t > 100
+	# Daily : label change si déjà fait aujourd'hui
+	var dkey: String = DailyModeScript.today_key()
+	if Store.has_completed_daily(dkey):
+		var r: Dictionary = Store.get_daily_result(dkey)
+		intro_daily_btn.text = "🌞 Daily ✓ — %d pas (recommencer)" % int(r.get("best_moves", 0))
+	else:
+		intro_daily_btn.text = "🌞 Daily du jour — Temple %s" % DailyModeScript.today_weekday_name()
 
 
 func _on_intro_play() -> void:
@@ -217,6 +227,63 @@ func _on_intro_infinite() -> void:
 	_infinite_counter = 0
 	intro_overlay.hide()
 	_request_start_level(200 + _infinite_counter)
+
+
+# ------------------------------------------------------------
+# Mode Daily — un temple par jour, identique pour tous
+# ------------------------------------------------------------
+var _is_daily: bool = false
+
+
+func _on_intro_daily() -> void:
+	if _gen_thread != null:
+		return
+	intro_overlay.hide()
+	_is_daily = true
+	# On utilise un niveau "marqueur" 300 pour signaler le Daily à _start_level
+	current_level = 300
+	hint_cell = Vector2i(-1, -1)
+	step_count = 0
+	hint_used_this_temple = false
+	loading_overlay.show()
+	_gen_done = false
+	_gen_result = {}
+	# Configure le seed AVANT de démarrer le thread
+	generator.rng.seed = DailyModeScript.today_seed()
+	generator.meditation_mode = bool(Store.get_setting("meditation_mode", false))
+	_gen_thread = Thread.new()
+	_gen_thread.start(_gen_worker.bind(DailyModeScript.today_level()))
+	while not _gen_done:
+		await get_tree().process_frame
+	_gen_thread.wait_to_finish()
+	_gen_thread = null
+	var data: Dictionary = _gen_result
+	data["is_daily"] = true
+	data["daily_key"] = DailyModeScript.today_key()
+	state.load_level(data)
+	board.refresh_from_level()
+	hud.set_temple(DailyModeScript.today_level())
+	hud.set_altars_progress(0, data.altars.size())
+	hud.set_offrandes(state.offrandes)
+	hud.set_color_mode(state.color_mode())
+	hud.set_next_color(state.next_color_index())
+	hud.set_step_count(0)
+	hud.set_mechanisms(
+		bool(data.get("has_moving_source", false)),
+		bool(data.get("has_timer_altars", false)),
+		bool(data.get("has_neutral_cell_colors", false)))
+	hud.start_temple_timer()
+	loading_overlay.hide()
+	board.play_intro_pulse()
+	Audio.exit_hidden_silence()
+	Audio.set_act(int(state.level_data.get("act", 0)))
+	hud.show_whisper(
+		"« Aujourd'hui, %s. Tu marches le même temple que tous les autres. »" % DailyModeScript.today_str(),
+		7.0)
+	temple_start_ms = Time.get_ticks_msec()
+	# IMPORTANT : on rétablit un seed aléatoire pour ne pas affecter
+	# les niveaux normaux lancés ensuite.
+	generator.rng.randomize()
 
 
 # ============================================================
@@ -514,6 +581,28 @@ func _on_won() -> void:
 	board.play_ouroboros_close()
 	hud.stop_temple_timer()
 	var elapsed_ms: int = Time.get_ticks_msec() - temple_start_ms
+	# Cas spécial : Daily
+	if _is_daily:
+		var used_off_d: int = GameStateScript.MAX_OFFRANDES - int(state.offrandes)
+		Store.record_daily_result(
+			DailyModeScript.today_key(),
+			DailyModeScript.today_level(),
+			step_count, elapsed_ms, used_off_d, hint_used_this_temple, true)
+		# Construit la chaîne de partage et la met dans le presse-papier
+		var mechs: Array = DailyModeScript.mechs_for_level(DailyModeScript.today_level())
+		var share: String = DailyModeScript.build_share_string(
+			step_count, elapsed_ms, used_off_d, hint_used_this_temple, mechs)
+		DisplayServer.clipboard_set(share)
+		# Affiche un panneau win simplifié + message
+		var pal_count_d: int = 0
+		if bool(state.color_mode()):
+			pal_count_d = int(state.snake.size()) / 3
+		win_overlay.show_stats(DailyModeScript.today_level(),
+			step_count, used_off_d, pal_count_d,
+			elapsed_ms, 1, [])
+		hud.flash_message("🐍 Résultat Daily copié dans le presse-papier — partage-le !", 6.0)
+		Audio.play_victory()
+		return
 	var pal_count: int = 0
 	if bool(state.color_mode()):
 		pal_count = int(state.snake.size()) / 3
@@ -652,6 +741,7 @@ func _on_abandon_pressed() -> void:
 	tutorial_overlay.hide()
 	if state != null:
 		state.reset()
+	_is_daily = false
 	intro_overlay.show()
 	_refresh_intro_resume()
 
@@ -663,6 +753,12 @@ func _on_win_continue() -> void:
 	if _gen_thread != null:
 		return
 	win_overlay.hide()
+	# Cas spécial : Daily → retour à l'intro après la victoire
+	if _is_daily:
+		_is_daily = false
+		_pending_next_level = -1
+		_proceed_to_next_level()
+		return
 	# Détermine le prochain niveau
 	if MysteriesScript.is_hidden_level(current_level):
 		_pending_next_level = -1   # retour à l'intro
