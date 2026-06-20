@@ -147,6 +147,39 @@ func has_completed_daily(key: String) -> bool:
 	return bool(r.get("completed", false))
 
 
+# Compte le streak (jours consécutifs avec daily complété).
+# Si aujourd'hui pas joué : on regarde hier, avant-hier, etc.
+# Le streak se brise au premier jour manqué (sauf aujourd'hui s'il n'est pas encore joué).
+func daily_streak() -> int:
+	var now: Dictionary = Time.get_date_dict_from_system(true)
+	var t: int = Time.get_unix_time_from_datetime_dict(now)
+	# Démarre par hier si aujourd'hui pas fini, sinon aujourd'hui
+	var today_key: String = "daily_%04d-%02d-%02d" % [int(now.year), int(now.month), int(now.day)]
+	var start_offset: int = 0
+	if not has_completed_daily(today_key):
+		start_offset = 86400   # commence à hier
+	var streak: int = 0
+	for i in range(0, 365):
+		var when: int = t - (start_offset + i * 86400)
+		var d: Dictionary = Time.get_date_dict_from_unix_time(when)
+		var k: String = "daily_%04d-%02d-%02d" % [int(d.year), int(d.month), int(d.day)]
+		if has_completed_daily(k):
+			streak += 1
+		else:
+			break
+	return streak
+
+
+# Indique si on a fait le daily HIER (utile pour message "tu as gardé ton streak")
+func did_daily_yesterday() -> bool:
+	var now: Dictionary = Time.get_date_dict_from_system(true)
+	var t: int = Time.get_unix_time_from_datetime_dict(now)
+	var yt: int = t - 86400
+	var y: Dictionary = Time.get_date_dict_from_unix_time(yt)
+	var k: String = "daily_%04d-%02d-%02d" % [int(y.year), int(y.month), int(y.day)]
+	return has_completed_daily(k)
+
+
 # Enregistre la solution canonique du temple à la victoire
 func record_solution(level: int, solution: Array) -> void:
 	solutions[level] = solution.duplicate()

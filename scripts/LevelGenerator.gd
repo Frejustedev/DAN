@@ -31,6 +31,7 @@ var rng := RandomNumberGenerator.new()
 # Le générateur tourne dans un Thread auxiliaire, qui ne peut pas appeler
 # Store.get_setting() directement.
 var meditation_mode: bool = false
+var meditation_factor: float = 1.0   # 1.0 (off) → 3.0 (très détendu)
 
 # --- état de recherche (réinitialisé à chaque essai) ---
 var _cols: int
@@ -267,6 +268,8 @@ func build_level(level: int) -> Dictionary:
 	# Valeur lue depuis Main avant le démarrage du thread (cf. meditation_mode).
 	if meditation_mode:
 		slack *= 2
+	if meditation_factor > 1.0:
+		slack = int(round(float(slack) * meditation_factor))
 
 	for idx in altar_indices:
 		var cell: Vector2i = loop[idx]

@@ -28,6 +28,7 @@ const DailyModeScript = preload("res://scripts/DailyMode.gd")
 @onready var glyph_overlay = $Overlays/GlyphCapture
 @onready var ending_overlay = $Overlays/Ending
 @onready var journey_overlay = $Overlays/Journey
+@onready var pause_overlay = $Overlays/Pause
 @onready var hint_button: Button = $HUD/Top/Stack/Header/HintButton
 @onready var undo_button: Button = $HUD/Bottom/ButtonsRow/UndoButton
 @onready var reset_button: Button = $HUD/Bottom/ButtonsRow/ResetButton
@@ -47,6 +48,7 @@ const DailyModeScript = preload("res://scripts/DailyMode.gd")
 @onready var intro_trophies_btn: Button = $Overlays/Intro/Panel/SecondaryRow/TrophiesBtn
 @onready var intro_codex_btn: Button = $Overlays/Intro/Panel/SecondaryRow/CodexBtn
 @onready var intro_settings_btn: Button = $Overlays/Intro/Panel/SecondaryRow/SettingsBtn
+@onready var intro_voyage_btn: Button = $Overlays/Intro/Panel/SecondaryRow/VoyageBtn
 @onready var trap_undo: Button = $Overlays/Trap/Panel/Buttons/UndoBtn
 @onready var trap_reset: Button = $Overlays/Trap/Panel/Buttons/ResetBtn
 @onready var trap_abandon: Button = $Overlays/Trap/Panel/Buttons/AbandonBtn
@@ -111,6 +113,7 @@ func _ready() -> void:
 	intro_trophies_btn.pressed.connect(_on_intro_trophies)
 	intro_codex_btn.pressed.connect(_on_intro_codex)
 	intro_settings_btn.pressed.connect(_on_intro_settings)
+	intro_voyage_btn.pressed.connect(_on_intro_voyage)
 	trap_undo.pressed.connect(_on_undo_pressed)
 	trap_reset.pressed.connect(_on_reset_pressed)
 	trap_abandon.pressed.connect(_on_abandon_pressed)
@@ -130,6 +133,9 @@ func _ready() -> void:
 	# Cinématique finale + bilan
 	ending_overlay.finished.connect(_on_ending_finished)
 	journey_overlay.closed.connect(_on_journey_closed)
+	# Pause
+	pause_overlay.resumed.connect(_on_pause_resumed)
+	pause_overlay.abandoned.connect(_on_pause_abandoned)
 
 	intro_overlay.show()
 	win_overlay.hide()
@@ -175,13 +181,24 @@ func _refresh_intro_resume() -> void:
 		intro_play.text = "Entrer dans le temple"
 	# Mode Infini : disponible une fois T100 vaincu
 	intro_infinite_btn.visible = max_t > 100
-	# Daily : label change si déjà fait aujourd'hui
+	# Daily : label change si déjà fait aujourd'hui + streak
 	var dkey: String = DailyModeScript.today_key()
+	var streak: int = Store.daily_streak()
+	var streak_suffix: String = ""
+	if streak >= 3:
+		streak_suffix = "  🔥%d" % streak
+	elif streak >= 1:
+		streak_suffix = "  ★%d" % streak
 	if Store.has_completed_daily(dkey):
 		var r: Dictionary = Store.get_daily_result(dkey)
-		intro_daily_btn.text = "🌞 Daily ✓ — %d pas (recommencer)" % int(r.get("best_moves", 0))
+		intro_daily_btn.text = "🌞 Daily ✓ — %d pas%s" % [int(r.get("best_moves", 0)), streak_suffix]
 	else:
-		intro_daily_btn.text = "🌞 Daily du jour — Temple %s" % DailyModeScript.today_weekday_name()
+		var teaser: String = "🌞 Daily — %s" % DailyModeScript.today_weekday_name()
+		if streak >= 1 and Store.did_daily_yesterday():
+			teaser += "  · garde ton streak%s" % streak_suffix
+		else:
+			teaser += streak_suffix
+		intro_daily_btn.text = teaser
 
 
 func _on_intro_play() -> void:
@@ -224,6 +241,10 @@ func _on_intro_settings() -> void:
 	settings_overlay.show()
 
 
+func _on_intro_voyage() -> void:
+	journey_overlay.present()
+
+
 # Mode Infini : on enchaîne des temples de difficulté maximale (= Temple C)
 # avec un compteur interne (current_level = 200 + counter pour ne pas heurter
 # 1..100 ni les niveaux cachés 101..104).
@@ -254,12 +275,14 @@ func _on_intro_daily() -> void:
 	hint_cell = Vector2i(-1, -1)
 	step_count = 0
 	hint_used_this_temple = false
+	_glimpse_used_this_temple = false
 	loading_overlay.show()
 	_gen_done = false
 	_gen_result = {}
 	# Configure le seed AVANT de démarrer le thread
 	generator.rng.seed = DailyModeScript.today_seed()
 	generator.meditation_mode = bool(Store.get_setting("meditation_mode", false))
+	generator.meditation_factor = float(Store.get_setting("meditation_factor", 1.0))
 	_gen_thread = Thread.new()
 	_gen_thread.start(_gen_worker.bind(DailyModeScript.today_level()))
 	while not _gen_done:
@@ -331,6 +354,7 @@ func _start_tutorial() -> void:
 	hint_cell = Vector2i(-1, -1)
 	step_count = 0
 	hint_used_this_temple = false
+	_glimpse_used_this_temple = false
 	current_level = 0
 	# Masque le HUD pendant le tutoriel — la bulle prend tout l'espace en haut,
 	# le joueur contrôle Dan au clavier ou par swipe/tap.
@@ -367,11 +391,16 @@ func _start_level(level: int) -> void:
 	hint_cell = Vector2i(-1, -1)
 	step_count = 0
 	hint_used_this_temple = false
+	_glimpse_used_this_temple = false
 	loading_overlay.show()
 	_gen_result = {}
 	_gen_done = false
 	# Lit les paramètres sur le main thread avant de lancer le worker
 	generator.meditation_mode = bool(Store.get_setting("meditation_mode", false))
+	generator.meditation_factor = float(Store.get_setting("meditation_factor", 1.0))
+	# Configure Méditation pour tous les modes (normal/caché/infini)
+	generator.meditation_mode = bool(Store.get_setting("meditation_mode", false))
+	generator.meditation_factor = float(Store.get_setting("meditation_factor", 1.0))
 	# Cas spéciaux : temple caché ou mode infini
 	if MysteriesScript.is_hidden_level(level):
 		_gen_thread = Thread.new()
@@ -416,6 +445,31 @@ func _start_level(level: int) -> void:
 		hud.show_whisper(str(info.get("prologue", "")), 8.0)
 	elif level >= 200:
 		hud.show_whisper("Le cycle se prolonge. Manche %d." % (level - 199), 4.0)
+
+	# Toast contextuel à l'apparition d'une nouvelle mécanique
+	# (seul le PREMIER temple d'un acte qui introduit une mécanique).
+	_show_mechanic_hint(level)
+
+
+# Pédagogie : explique la nouvelle mécanique au premier temple qui l'introduit.
+# Lance un message HUD persistant ~5 sec après le chuchotement Dangbé.
+const MECHANIC_HINTS := {
+	4: "🎨  Les écailles s'éveillent — chaque pas porte une couleur (rose · or · turquoise).",
+	41: "📍  La Source voyage — repère son halo violet pulsant, c'est là que tu retournes.",
+	61: "⏳  Certains autels ont un anneau qui rétrécit — vas-y AVANT qu'il disparaisse.",
+	81: "🌈  Le sol porte tes écailles maintenant — chaque case respire sa couleur.",
+}
+
+
+func _show_mechanic_hint(level: int) -> void:
+	if not MECHANIC_HINTS.has(level):
+		return
+	# On affiche le toast après que le chuchotement initial soit visible (6s)
+	# puis on laisse le toast 5s en plus.
+	await get_tree().create_timer(6.5).timeout
+	if state == null or state.has_won:
+		return
+	hud.flash_message(str(MECHANIC_HINTS[level]), 6.0)
 	# Bascule musicale : silence dans les temples cachés, sinon piste de l'acte
 	if MysteriesScript.is_hidden_level(level):
 		Audio.enter_hidden_silence()
@@ -452,7 +506,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if intro_overlay.visible or loading_overlay.visible or trap_overlay.visible \
 			or story_overlay.visible or scores_overlay.visible \
 			or trophies_overlay.visible or settings_overlay.visible \
-			or codex_overlay.visible:
+			or codex_overlay.visible or pause_overlay.visible:
 		return
 	if event.is_action_pressed("move_up"):
 		_try_step(Vector2i(0, -1))
@@ -468,6 +522,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_reset_pressed()
 	elif event.is_action_pressed("ui_hint"):
 		_on_hint_pressed()
+	elif event.is_action_pressed("ui_pause"):
+		_open_pause()
 
 
 func _konami_check(event: InputEventKey) -> void:
@@ -586,6 +642,7 @@ func _on_reset_done() -> void:
 	step_count = 0
 	hud.set_step_count(0)
 	hint_used_this_temple = false
+	_glimpse_used_this_temple = false
 	temple_start_ms = Time.get_ticks_msec()
 	hud.start_temple_timer()
 	board.queue_redraw()
@@ -608,6 +665,8 @@ func _on_won() -> void:
 		var share: String = DailyModeScript.build_share_string(
 			step_count, elapsed_ms, used_off_d, hint_used_this_temple, mechs)
 		DisplayServer.clipboard_set(share)
+		# Sur le Web mobile, tente la Web Share API (ouvre la share sheet native)
+		_try_web_share(share)
 		# Affiche un panneau win simplifié + message
 		var pal_count_d: int = 0
 		if bool(state.color_mode()):
@@ -615,9 +674,32 @@ func _on_won() -> void:
 		win_overlay.show_stats(DailyModeScript.today_level(),
 			step_count, used_off_d, pal_count_d,
 			elapsed_ms, 1, [])
-		hud.flash_message("🐍 Résultat Daily copié dans le presse-papier — partage-le !", 6.0)
+		hud.flash_message("🐍 Résultat Daily copié — partage-le où tu veux !", 6.0)
 		Audio.play_victory()
 		return
+	# Cas normal (non-Daily)
+	_on_won_standard(elapsed_ms)
+
+
+# Sur le Web, essaie d'ouvrir la share sheet native du système.
+# Sur desktop, fallback silencieux : le presse-papier contient déjà le texte.
+func _try_web_share(text: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	if JavaScriptBridge == null:
+		return
+	# Vérifie si la Web Share API est dispo (Chrome mobile, Safari iOS, etc.)
+	var has_share = JavaScriptBridge.eval("typeof navigator.share === 'function'", true)
+	if not bool(has_share):
+		return
+	# Échappe les retours à la ligne et guillemets pour le JS
+	var safe: String = text.replace("\\", "\\\\").replace("`", "\\`").replace("\n", "\\n")
+	var js: String = "navigator.share({title:'Dan Daily',text:`%s`}).catch(()=>{});" % safe
+	JavaScriptBridge.eval(js, true)
+
+
+# Logique de victoire pour les temples standards (non-Daily)
+func _on_won_standard(elapsed_ms: int) -> void:
 	var pal_count: int = 0
 	if bool(state.color_mode()):
 		pal_count = int(state.snake.size()) / 3
@@ -653,10 +735,34 @@ func _on_won() -> void:
 	Audio.play_victory()
 
 
+# Indice à 3 niveaux :
+# - 1er clic du temple : COUP D'ŒIL — révèle seulement la COULEUR du prochain pas (gratuit, ne casse pas Œil clair)
+# - 2e clic : SOUFFLE — révèle la CELLULE du prochain pas (coûte 1 offrande, casse Œil clair)
+# - depuis Trap : Voir la solution (toutes offrandes) — voie complète
+var _glimpse_used_this_temple: bool = false
+
+
 func _on_hint_pressed() -> void:
 	if state.has_won:
 		return
+	# Niveau 1 : "Coup d'œil" — couleur du prochain pas seulement
+	if not _glimpse_used_this_temple:
+		_glimpse_used_this_temple = true
+		var nc: int = int(state.next_color_index())
+		var col_names := ["rose", "or", "turquoise"]
+		if state.color_mode():
+			hud.flash_message("👁  Coup d'œil : la prochaine écaille est [b]%s[/b]" % col_names[nc], 4.0)
+		else:
+			hud.flash_message("👁  Coup d'œil : avance vers un autel et reviens à la Source", 4.0)
+		Audio.play_hint()
+		return
+	# Niveau 2 : "Souffle" — cellule précise, coûte 1 offrande, casse Œil clair
+	if int(state.offrandes) <= 0:
+		hud.flash_message("Plus d'offrande pour un indice plus profond — offre, recommence, ou voie complète depuis Piégé")
+		return
 	hint_used_this_temple = true
+	state.offrandes = int(state.offrandes) - 1
+	hud.set_offrandes(state.offrandes)
 	var snap: Dictionary = state.snapshot_for_solver()
 	var solver = SolverScript.new()
 	var solution: Array = state.level_data.solution
@@ -715,6 +821,7 @@ func _on_auto_solve_pressed() -> void:
 	hud.set_next_color(state.next_color_index())
 	step_count = 0
 	hint_used_this_temple = false
+	_glimpse_used_this_temple = false
 	trap_overlay.hide()
 	board.queue_redraw()
 	await get_tree().process_frame
@@ -808,6 +915,38 @@ func _process(_delta: float) -> void:
 		if held >= TITLE_LONGPRESS_SECS:
 			_title_press_t = -1.0
 			_toggle_dev_mode()
+
+
+# ============================================================
+# Pause (touche P) — suspend chrono, montre overlay
+# ============================================================
+var _paused_at_ms: int = -1
+
+
+func _open_pause() -> void:
+	if state == null or state.has_won:
+		return
+	if intro_overlay.visible or loading_overlay.visible or pause_overlay.visible:
+		return
+	_paused_at_ms = Time.get_ticks_msec()
+	hud.stop_temple_timer()
+	pause_overlay.open()
+
+
+func _on_pause_resumed() -> void:
+	if _paused_at_ms > 0:
+		var paused_duration: int = Time.get_ticks_msec() - _paused_at_ms
+		temple_start_ms += paused_duration
+		hud.temple_start_ms += paused_duration
+		hud.temple_timer_running = true
+	_paused_at_ms = -1
+	pause_overlay.close()
+
+
+func _on_pause_abandoned() -> void:
+	_paused_at_ms = -1
+	pause_overlay.close()
+	_on_abandon_pressed()
 
 
 func _on_abandon_pressed() -> void:

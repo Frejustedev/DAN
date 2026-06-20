@@ -399,6 +399,9 @@ func _draw_altar(al: Dictionary) -> void:
 		base_color = PAL[color_idx]
 	if dead:
 		base_color = Color(0.5, 0.45, 0.55, 1)
+	# Accessibilité : superpose un symbole distinctif pour chaque écaille
+	# (utile pour les joueurs daltoniens). Lecture via Store.
+	var use_symbols: bool = bool(Store.get_setting("accessibility_symbols", false))
 	var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005 + float(cell.x + cell.y) * 0.7)
 
 	var scintille: float = 1.0
@@ -433,6 +436,10 @@ func _draw_altar(al: Dictionary) -> void:
 	line_col.a = 0.9
 	_draw_polyline_closed(pts1, line_col, 1.6)
 	_draw_polyline_closed(pts2, line_col, 1.6)
+	# Symbole accessibilité par-dessus l'octogramme (avant le cœur)
+	if use_symbols and color_idx >= 0 and color_idx <= 2 and not lit:
+		_draw_scale_symbol(pos, cs * 0.18, color_idx, Color(1, 1, 1, 0.85))
+
 	if lit:
 		draw_circle(pos, cs * 0.10, Color(1, 1, 1, 0.95))
 	elif dead:
@@ -467,6 +474,29 @@ func _draw_altar(al: Dictionary) -> void:
 			draw_arc(pos, rad * 0.7, 0, TAU, 48,
 				Color(base_color.r, base_color.g, base_color.b, alpha * 0.8),
 				2.0, true)
+
+
+# Symboles d'accessibilité distinctifs par couleur d'écaille :
+# - 0 (rose)      → triangle pointant vers le haut
+# - 1 (or)        → carré
+# - 2 (turquoise) → cercle
+func _draw_scale_symbol(center: Vector2, r: float, color_idx: int, col: Color) -> void:
+	match color_idx:
+		0:
+			# Triangle pointant en haut
+			var p1 := center + Vector2(0, -r)
+			var p2 := center + Vector2(-r * 0.866, r * 0.5)
+			var p3 := center + Vector2(r * 0.866, r * 0.5)
+			draw_polygon(PackedVector2Array([p1, p2, p3]), [col])
+		1:
+			# Carré
+			var s := r * 0.85
+			draw_rect(Rect2(center - Vector2(s, s), Vector2(s, s) * 2.0), col, true)
+		2:
+			# Cercle
+			draw_circle(center, r * 0.85, col)
+		_:
+			pass
 
 
 func _draw_polyline_closed(pts: PackedVector2Array, col: Color, w: float) -> void:

@@ -11,10 +11,52 @@ env:
   ITCH_GAME: dan
 
 jobs:
-  build-and-deploy:
+  test:
+    name: Smoke tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout du code
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable-v1
+
+      - name: Télécharger Godot Linux
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          curl -sL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Lancer les smoke tests (BLOQUANT)
+        run: |
+          set -e
+          for t in test_gamestate test_hint test_color_portal test_store test_daily test_mysteries test_whispers test_solvability_quick; do
+            echo "==================================================="
+            echo "Test : $t"
+            echo "==================================================="
+            ./godot --headless --path . --script "res://tests/$t.gd"
+            STATUS=$?
+            if [ $STATUS -ne 0 ]; then
+              echo "::error::Le test $t a échoué (exit $STATUS)"
+              exit $STATUS
+            fi
+          done
+          echo "✅ Tous les smoke tests sont verts"
+
+  build-and-deploy:
+    name: Build Web + Deploy itch.io
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Cache Godot binaire et templates
@@ -29,9 +71,7 @@ jobs:
       - name: Télécharger Godot Linux
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          URL="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          echo "Téléchargement : $URL"
-          curl -sL "$URL" -o godot.zip
+          curl -sL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
           mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
           chmod +x godot
@@ -40,38 +80,31 @@ jobs:
       - name: Télécharger et installer les templates d'export
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          URL="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          echo "Téléchargement : $URL"
-          curl -sL "$URL" -o templates.tpz
+          curl -sL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o templates.tpz
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           unzip -q templates.tpz
           mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
-          ls "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/" | head -5
 
       - name: Exporter le build Web
         run: |
           mkdir -p dist/web
           ./godot --headless --path . --export-release "Web" dist/web/index.html
-          echo "Fichiers générés :"
           ls -lh dist/web/
 
-      - name: Installer butler (CLI itch.io)
+      - name: Installer butler
         run: |
           curl -sL "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" -o butler.zip
           unzip -q butler.zip
           chmod +x butler
-          ./butler -V
 
       - name: Déployer sur itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
           if [ -z "$BUTLER_API_KEY" ]; then
-            echo "::error::Secret BUTLER_API_KEY manquant. Configure-le dans Settings → Secrets → Actions."
-            echo "Récupère ta clé sur https://itch.io/user/settings/api-keys"
+            echo "::error::Secret BUTLER_API_KEY manquant."
             exit 1
           fi
           VERSION="$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
-          echo "Push vers ${ITCH_USER}/${ITCH_GAME}:html5 (version ${VERSION})"
           ./butler push dist/web "${ITCH_USER}/${ITCH_GAME}:html5" --userversion "${VERSION}"
           echo "✅ Déployé : https://${ITCH_USER}.itch.io/${ITCH_GAME}"

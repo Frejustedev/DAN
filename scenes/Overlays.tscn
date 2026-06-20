@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://dan_overlays"]
+[gd_scene load_steps=19 format=3 uid="uid://dan_overlays"]
 
 [ext_resource type="Script" path="res://scripts/Overlays.gd" id="1_overlays"]
 [ext_resource type="Script" path="res://scripts/WinPanel.gd" id="2_winpanel"]
@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/EndingCinematic.gd" id="14_ending"]
 [ext_resource type="Script" path="res://scripts/EndingCanvas.gd" id="15_ending_canvas"]
 [ext_resource type="Script" path="res://scripts/JourneyStats.gd" id="16_journey"]
+[ext_resource type="Script" path="res://scripts/PauseOverlay.gd" id="17_pause"]
+[ext_resource type="Script" path="res://scripts/TempleCalendar.gd" id="18_calendar"]
 
 [node name="Overlays" type="CanvasLayer"]
 layer = 10
@@ -151,6 +153,11 @@ text = "Codex"
 layout_mode = 2
 custom_minimum_size = Vector2(120, 36)
 text = "Paramètres"
+
+[node name="VoyageBtn" type="Button" parent="Intro/Panel/SecondaryRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 36)
+text = "🗺 Voyage"
 
 [node name="Win" type="Control" parent="."]
 visible = false
@@ -520,6 +527,21 @@ layout_mode = 2
 text = "Mode Méditation (chronos doublés)"
 tooltip_text = "Double le temps avant qu'un autel chronomètre ne s'éteigne. Pour explorer l'histoire sans pression."
 
+[node name="MeditationLabel" type="Label" parent="Settings/Panel"]
+layout_mode = 2
+text = "Détente des chronos : 1.0×"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.95)
+
+[node name="MeditationSlider" type="HSlider" parent="Settings/Panel"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 30)
+min_value = 1.0
+max_value = 3.0
+step = 0.25
+value = 1.0
+tooltip_text = "Multiplicateur de slack. 1.0 = normal, 3.0 = très détendu."
+
 [node name="Spacer2" type="Control" parent="Settings/Panel"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
@@ -879,8 +901,13 @@ horizontal_alignment = 1
 theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
 
+[node name="Calendar" type="Control" parent="Journey/Panel"]
+custom_minimum_size = Vector2(620, 220)
+layout_mode = 2
+script = ExtResource("18_calendar")
+
 [node name="Stats" type="RichTextLabel" parent="Journey/Panel"]
-custom_minimum_size = Vector2(620, 520)
+custom_minimum_size = Vector2(620, 320)
 layout_mode = 2
 bbcode_enabled = true
 fit_content = true
@@ -892,6 +919,75 @@ layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(280, 46)
 text = "Retour au seuil"
+
+[node name="Pause" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("17_pause")
+
+[node name="Veil" type="ColorRect" parent="Pause"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.075, 0.78)
+mouse_filter = 2
+
+[node name="Panel" type="VBoxContainer" parent="Pause"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -170.0
+offset_right = 240.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Pause/Panel"]
+layout_mode = 2
+text = "Pause"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.913, 0.768, 0.412, 1)
+
+[node name="Sub" type="Label" parent="Pause/Panel"]
+layout_mode = 2
+text = "Le serpent attend. Le temps aussi."
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.796, 0.725, 0.91, 0.80)
+
+[node name="Spacer" type="Control" parent="Pause/Panel"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="Resume" type="Button" parent="Pause/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(320, 52)
+text = "Reprendre"
+
+[node name="Abandon" type="Button" parent="Pause/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(320, 44)
+text = "Abandonner ce temple"
+
+[node name="Hint" type="Label" parent="Pause/Panel"]
+layout_mode = 2
+text = "Astuce : tape P à tout moment pour ouvrir cette page"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.706, 0.58, 0.27, 0.65)
 
 [node name="TrophyToast" type="Label" parent="."]
 visible = false
